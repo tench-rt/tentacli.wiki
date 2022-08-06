@@ -13,6 +13,7 @@ pub enum HandlerOutput {
     Data((u32, Vec<u8>, Vec<u8>)),
     ConnectionRequest(String, u16),
     UpdateState(State),
+    Freeze,
     Void,
 }
 ```
@@ -50,7 +51,8 @@ fn get_realm_processors<'a>() -> Vec<ProcessorFunction<'a>> {
 }
 ```
 
-and, last, `HandlerOutput::Void` will be used for handlers that not need to return something. For example, when you need to parse specific response from server, init some flags, but not need to reply.
+`HandlerOutput::Freeze` should be used when need to stop packets handling (for example in case when wait for user input).
+And, last, `HandlerOutput::Void` will be used for handlers that not need to return something. For example, when you need to parse specific response from server, init some flags, but not need to reply.
 
 ### World enter
 
