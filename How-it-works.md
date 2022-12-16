@@ -2,9 +2,7 @@
 
 ### Intro
 
-Client handles two queues: input and output queue. Each packet will be put inside `input_queue` first. If client successfully pass authentication steps it will be reconnected to Realm server (so initial TCP connection will be replaced).
-
-After connection to Realm server client will try to pass auth challenge step (Login server part). If it passed successfully client side will set up encryption (see **encryptor.rs** and **decryptor.rs**). So from this step each packet that come from server will be decrypted with `Decryptor`. And each packet that come to server will be encrypted with `Encryptor`.
+After connection to Realm server client will try to pass auth challenge step. If it passed successfully client side will set up encryption (see **encryptor.rs** and **decryptor.rs**). So from this step each packet that come from server will be decrypted with `Decryptor`. And each packet that come to server will be encrypted with `Encryptor`.
 
 All income data is handled by processors, each processor is actually bunch of handlers, that provided for specific opcode. So you can imagine Processor as group of handlers. Each handler is just action. For now there next types of actions:
 
