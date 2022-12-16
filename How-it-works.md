@@ -30,22 +30,20 @@ For now this part is handled automatically. Both realm and character are automat
 ```yml
 connection_data:
   host:
-    username: ""
+    account: ""
     password: ""
     realm_name: ".*PATTERN TO FIND REALM NAME.*"
 
   127.0.0.1:
-    username: "username"
+    account: "username"
     password: "password"
     realm_name: ".*PATTERN TO FIND REALM NAME.*"
 
   another.server.com:
-    username: "another_user"
+    account: "another_user"
     password: "another_password"
     realm_name: "FULL REALM NAME"
 ```
-
-where `realm_name` is parsed by regex (so you can use patterns). `Host` here can be both ip addr or domain.
 
 ### Interaction
 
