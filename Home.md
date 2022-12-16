@@ -5,3 +5,5 @@ Welcome to the idewave-cli wiki!
 [Useful links](https://github.com/idewave/idewave-cli/wiki/Useful-links)
 
 [Communication with bot](https://github.com/idewave/idewave-cli/wiki/Communication-with-bot)
+
+[Navigation in UI](https://github.com/idewave/idewave-cli/wiki/Navigation-in-UI)
