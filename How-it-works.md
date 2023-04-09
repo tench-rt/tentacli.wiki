@@ -35,17 +35,14 @@ connection_data:
   host:
     account: ""
     password: ""
-    realm_name: ".*PATTERN TO FIND REALM NAME.*"
 
   127.0.0.1:
     account: "username"
     password: "password"
-    realm_name: ".*PATTERN TO FIND REALM NAME.*"
 
   another.server.com:
     account: "another_user"
     password: "another_password"
-    realm_name: "FULL REALM NAME"
 ```
 
 ### Interaction
