@@ -17,9 +17,13 @@ pub enum HandlerOutput {
 ```
 
 Use `HandlerOutput::Data` if you want to send some packet to server(it accepts opcode, packet and packet details).
+
 `HandlerOutput::ConnectionRequest` should be used for connection request to server, it accepts host and port, each call of it **will replace** current connection. 
+
 `HandlerOutput::Freeze` should be used when need to stop packets handling (for example in case when wait for user input).
+
 `HandlerOutput::Void` should be used for handlers that do not need to return something (this action type is used for consistency). 
+
 `HandlerOutput::Drop` should be used to immediately drop handlers processing for current opcode (next handlers in list **for current opcode** will be not processed, this way it's possible to build conditional branches of handlers).
 
 ### World enter
