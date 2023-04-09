@@ -47,4 +47,4 @@ connection_data:
 
 ### Interaction
 
-For now client actions can be only pre-defined (so, for example you can check **client/movement/ai** or **client/chat**). So, interaction can be provided using chat commands or checking data from update packets (since client stores data from all players nearby). Pre-defined actions can be programmed inside managers (see MovementAI). So, unlike processor manager can decide when to send packets and so on.
+For now client actions can be only pre-defined (so, for example you can check **client/movement/ai** or **client/chat**). You can program the client by yourself to interact with runned instance via chat or by processing data from update packets. Pre-defined actions can be programmed inside managers (see MovementAI). Unlike the processor, the manager is more autonomous and can decide when to send packets according to defined conditions (by developer in the code).
