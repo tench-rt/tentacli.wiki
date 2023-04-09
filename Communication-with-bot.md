@@ -1,4 +1,4 @@
-For now it is possible give orders to bot using chat. 
+For now it is possible to give orders to bot using chat. 
 
 To make bot following need to send message to chat (see **Config.yml**, `follow_invite` section).
 
