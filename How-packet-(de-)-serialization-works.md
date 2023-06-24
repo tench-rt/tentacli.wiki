@@ -47,6 +47,8 @@ This method can be called from struct instance.
 
 ### Examples
 
+**Income**
+
 ```
 #[derive(WorldPacket, Serialize, Deserialize, Debug)]
 #[options(no_opcode)]
@@ -62,3 +64,31 @@ let (Income { opcode, target_guid, .. }, _) = Income::from_binary(
 ```
 
 According to Rust syntax, we can attach each field we need to separate variable (in the example above we created `opcode` and `target_guid` variables). `Income::from_binary` is deserialization method, on input it expects raw packet data.
+
+***Outcome*
+
+```
+with_opcode! {
+    @world_opcode(Opcode::CMSG_REALM_SPLIT)
+    #[derive(WorldPacket, Serialize, Deserialize, Debug)]
+    struct Outcome {
+        #[serde(serialize_with = "crate::serializers::array_serializer::serialize_array")]
+        unknown: [u8; 4],
+    }
+}
+```
+
+To send outcome packet, it should be serialized first. To do this, you need to call `.unpack()` method from packet instance:
+
+```
+HandlerOutput::Data(Outcome {
+	unknown: [0xFF, 0xFF, 0xFF, 0xFF]
+}.unpack()?)
+```
+
+### (De-) Serialization of fixed-length array
+
+To do this action, you should apply next attribute to each field with fixed-length array:
+```
+#[serde(serialize_with = "crate::serializers::array_serializer::serialize_array")]
+```
