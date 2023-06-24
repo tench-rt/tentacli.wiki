@@ -65,7 +65,7 @@ let (Income { opcode, target_guid, .. }, _) = Income::from_binary(
 
 According to Rust syntax, we can attach each field we need to separate variable (in the example above we created `opcode` and `target_guid` variables). `Income::from_binary` is deserialization method, on input it expects raw packet data.
 
-***Outcome*
+**Outcome**
 
 ```
 with_opcode! {
