@@ -10,3 +10,5 @@ Welcome to the idewave-cli wiki!
 
 [How packet (de-) serialization works](https://github.com/idewave/idewave-cli/wiki/How-packet-(de-)-serialization-works)
 
+[WARDEN SUPPORT](https://github.com/idewave/idewave-cli/wiki/WARDEN-SUPPORT)
+
