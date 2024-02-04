@@ -2,29 +2,39 @@
 
 ### Intro
 
-After connection to Realm server client will try to pass auth challenge step. If it passed successfully client side will set up encryption (see **encryptor.rs** and **decryptor.rs**). So from this step each packet that come from server will be decrypted with `Decryptor`. And each packet that come to server will be encrypted with `Encryptor`.
-
-All income data is handled by processors, each processor is actually bunch of handlers, that provided for specific opcode. So you can imagine Processor as group of handlers. Each handler is just action which should return result according to one of action types (see `HandlerOutput` below). For now there next action types:
+TentaCLI receives responses from the WoW Server and can send requests. Each response can be processed by a group of handlers, where each group is defined by specific processor for a particular opcode. When opcode is missed in specific processor, it will be ignored. For handling the rest of application, each handler can return vector of HandlerOutput values:
 
 ```rust
+#[derive(Debug, Clone)]
 pub enum HandlerOutput {
+    // data transfer
     Data(PacketOutcome),
+    TransferCharactersList(Vec<Character>),
+    TransferRealmsList(Vec<Realm>),
+
+    // commands
     ConnectionRequest(String, u16),
     Freeze,
-    Void,
     Drop,
+    SelectRealm(Realm),
+    SelectCharacter(Character),
+
+    // messages
+    ResponseMessage(String, Option<String>),
+    RequestMessage(String, Option<String>),
+    DebugMessage(String, Option<String>),
+    SuccessMessage(String, Option<String>),
+    ErrorMessage(String, Option<String>),
 }
 ```
 
-Use `HandlerOutput::Data` if you want to send some packet to server(it accepts opcode, packet and packet details).
-
-`HandlerOutput::ConnectionRequest` should be used for connection request to server, it accepts host and port, each call of it **will replace** current connection. 
-
-`HandlerOutput::Freeze` should be used when need to stop packets handling (for example in case when wait for user input).
-
-`HandlerOutput::Void` should be used for handlers that do not need to return something (this action type is used for consistency). 
-
-`HandlerOutput::Drop` should be used to immediately drop handlers processing for current opcode (next handlers in list **for current opcode** will be not processed, this way it's possible to build conditional branches of handlers).
+* `HandlerOutput::Data` is used to send some packet to server.
+* `HandlerOutput::ConnectionRequest` is used to set connection (each call **will replace** current connection)
+* `HandlerOutput::Freeze` is mostly used to stop packet handling (to wait for user actions etc)
+* `HandlerOutput::Drop` exits the `handle_output` task (since version v4.0.0 this behavior is wrong, should be fixed in future)
+* `TransferCharactersList` or `TransferRealmsList` are used to provide rest of application (or even third-party apps) parsed list, that can be futher processed (see ui feature, `realm_modal` and `characters_modal`
+* `SelectRealm` and `SelectCharacter` are used to notify core about selection (should be used in features)
+* messages are used to notify features about output
 
 ### Realm and Character selecting
 
