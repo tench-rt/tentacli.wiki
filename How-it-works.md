@@ -53,6 +53,66 @@ connection_data:
             character_name: ""
 ```
 
-### Interaction
+### Extending
+You can use own features list to extend existing tentacli functionality (and even run multiple tentaclis and connect them using common broadcast channel). Example:
 
-For now client actions can be only pre-defined (so, for example you can check **client/movement/ai** or **client/chat**). You can program the client by yourself to interact with runned instance via chat or by processing data from update packets. Pre-defined actions can be programmed inside managers (see MovementAI). Unlike the processor, the manager is more autonomous and can decide when to send packets according to defined conditions (by developer in the code).
+```rust
+use async_broadcast::{Sender as BroadcastSender, Receiver as BroadcastReceiver, broadcast};
+use tokio::task::JoinHandle;
+
+use tentacli::{Client, RunOptions, Feature, HandlerOutput};
+use crate::{Client, RunOptions};
+
+#[tokio::main]
+async fn main() {
+    let (query_sender, query_receiver) = broadcast::<HandlerOutput>(100);
+
+    pub struct MyFeature {
+        _receiver: BroadcastReceiver<HandlerOutput>,
+        _sender: BroadcastSender<HandlerOutput>,
+    }
+
+    impl Feature for MyFeature {
+        fn new(
+            sender: BroadcastSender<HandlerOutput>,
+            receiver: BroadcastReceiver<HandlerOutput>
+        ) -> Self where Self: Sized {
+            Self {
+                _receiver: receiver,
+                _sender: sender,
+            }
+        }
+
+        fn get_tasks(&mut self) -> Vec<JoinHandle<()>> {
+            let mut receiver = self._receiver.clone();
+
+            let handle_smth = || {
+                tokio::spawn(async move {
+                    loop {
+                        if let Ok(output) = receiver.recv().await {
+                            match output {
+                                HandlerOutput::SuccessMessage(message, _) => {
+                                    println!("{}", message);
+                                },
+                                _ => {},
+                            }
+                        }
+                    }
+                })
+            };
+
+            vec![handle_smth()]
+        }
+    }
+
+    let options = RunOptions {
+        external_channel: Some((query_sender.clone(), query_receiver.clone())),
+        external_features: vec![Box::new(MyFeature::new(query_sender, query_receiver))],
+        account: "account_name",
+        config_path: "./dir/another_dir/ConfigFileName.yml",
+        dotenv_path: "./path/to/.env"
+    };
+
+    Client::new().run(options).await?;
+}
+```
