@@ -34,7 +34,7 @@ pub enum HandlerOutput {
 * `HandlerOutput::Drop` exits the `handle_output` task (since version v4.0.0 this behavior is wrong, should be fixed in future)
 * `TransferCharactersList` or `TransferRealmsList` are used to provide rest of application (or even third-party apps) parsed list, that can be futher processed (see ui feature, `realm_modal` and `characters_modal`
 * `SelectRealm` and `SelectCharacter` are used to notify core about selection (should be used in features)
-* messages are used to notify features about output
+* messages are used to notify features about output (see **features/ui** and **features/console** how they processes the output)
 
 ### Realm and Character selecting
 
