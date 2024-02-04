@@ -26,23 +26,31 @@ Use `HandlerOutput::Data` if you want to send some packet to server(it accepts o
 
 `HandlerOutput::Drop` should be used to immediately drop handlers processing for current opcode (next handlers in list **for current opcode** will be not processed, this way it's possible to build conditional branches of handlers).
 
-### World enter
+### Realm and Character selecting
 
-For now this part is handled automatically. Both realm and character are automatically selected from parsed list (will be picked first item). Since config supports settings for multiple connections, you can just describe it like:
+You can configure to handle this automatically or manually. In case you want it to autoselect the character and(or) realm, you need to edit proper settings under `autoselect` section in config. For manual just keep `realm_name` and `character_name` as empty strings. Each host section in config supports multiple account sets, actually it's a dictionary. Example:
 
 ```yml
 connection_data:
-  host:
-    account: ""
-    password: ""
-
   127.0.0.1:
-    account: "username"
-    password: "password"
+    account_name:
+        password: "safe_password"
+        autoselect:
+            realm_name: ".*STRING OR REGEX PATTERN TO FIND REALM NAME.*"
+            character_name: ".*STRING OR REGEX PATTERN TO FIND CHARACTER NAME.*"
+
+    another_account_name:
+        password: "safe_password"
+        autoselect:
+            realm_name: ".*STRING OR REGEX PATTERN TO FIND REALM NAME.*"
+            character_name: ".*STRING OR REGEX PATTERN TO FIND CHARACTER NAME.*"
 
   another.server.com:
-    account: "another_user"
-    password: "another_password"
+    account_name:
+        password: "safe_password"
+        autoselect:
+            realm_name: ""
+            character_name: ""
 ```
 
 ### Interaction
