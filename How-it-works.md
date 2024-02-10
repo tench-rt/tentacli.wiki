@@ -11,6 +11,7 @@ pub enum HandlerOutput {
     Data(PacketOutcome),
     TransferCharactersList(Vec<Character>),
     TransferRealmsList(Vec<Realm>),
+    UpdatePlayer(Player),
 
     // commands
     ConnectionRequest(String, u16),
@@ -35,6 +36,7 @@ pub enum HandlerOutput {
 * `TransferCharactersList` or `TransferRealmsList` are used to provide rest of application (or even third-party apps) parsed list, that can be futher processed (see ui feature, `realm_modal` and `characters_modal`
 * `SelectRealm` and `SelectCharacter` are used to notify core about selection (should be used in features)
 * messages are used to notify features about output (see **features/ui** and **features/console** how they processes the output)
+* UpdatePlayer(Player) is used to notify third-party apps about current player updates (triggered by `SMSG_UPDATE_OBJECT`/`SMSG_COMPRESSED_UPDATE_OBJECT` packets)
 
 ### Realm and Character selecting
 
