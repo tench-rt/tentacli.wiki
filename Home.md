@@ -13,3 +13,5 @@ TentaCLI can be extended by your own features (see `Feature` trait and features 
 
 [WARDEN SUPPORT](https://github.com/idewave/tentacli/wiki/WARDEN-SUPPORT)
 
+[Character auto creation](https://github.com/idewave/tentacli/wiki/Character-Auto-Creation)
+
