@@ -32,13 +32,13 @@ pub enum HandlerOutput {
 
 * `HandlerOutput::ChatMessage` notifies about messages received in chat
 * `HandlerOutput::Data` is used to send some packet to server, contains of opcode, packet body and extra string details.
+* `TransferCharactersList` or `TransferRealmsList` are used to provide rest of application (or even third-party apps) parsed list, that can be futher processed (see ui feature, `realm_modal` and `characters_modal`
+* `UpdatePlayer(Player)` is used to notify third-party apps about current player updates (triggered by `SMSG_UPDATE_OBJECT`/`SMSG_COMPRESSED_UPDATE_OBJECT` packets)
 * `HandlerOutput::ConnectionRequest` is used to set connection (each call **will replace** current connection)
 * `HandlerOutput::Freeze` is mostly used to stop packet handling (to wait for user actions etc)
 * `HandlerOutput::Drop` exits the `handle_output` task (since version v4.0.0 this behavior is wrong, should be fixed in future)
-* `TransferCharactersList` or `TransferRealmsList` are used to provide rest of application (or even third-party apps) parsed list, that can be futher processed (see ui feature, `realm_modal` and `characters_modal`
 * `SelectRealm` and `SelectCharacter` are used to notify core about selection (should be used in features)
 * messages are used to notify features about output (see **features/ui** and **features/console** how they processes the output)
-* `UpdatePlayer(Player)` is used to notify third-party apps about current player updates (triggered by `SMSG_UPDATE_OBJECT`/`SMSG_COMPRESSED_UPDATE_OBJECT` packets)
 
 ### Realm and Character selecting
 
