@@ -8,7 +8,8 @@
 #[derive(Debug, Clone)]
 pub enum HandlerOutput {
     // data transfer
-    Data(PacketOutcome),
+    ChatMessage(Message),
+    Data((u32, Vec<u8>, String)),
     TransferCharactersList(Vec<Character>),
     TransferRealmsList(Vec<Realm>),
     UpdatePlayer(Player),
@@ -29,7 +30,8 @@ pub enum HandlerOutput {
 }
 ```
 
-* `HandlerOutput::Data` is used to send some packet to server.
+* `HandlerOutput::ChatMessage` notifies about messages received in chat
+* `HandlerOutput::Data` is used to send some packet to server, contains of opcode, packet body and extra string details.
 * `HandlerOutput::ConnectionRequest` is used to set connection (each call **will replace** current connection)
 * `HandlerOutput::Freeze` is mostly used to stop packet handling (to wait for user actions etc)
 * `HandlerOutput::Drop` exits the `handle_output` task (since version v4.0.0 this behavior is wrong, should be fixed in future)
