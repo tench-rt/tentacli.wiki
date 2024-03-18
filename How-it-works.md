@@ -73,16 +73,13 @@ You can use own features list to extend existing tentacli functionality (and eve
 ```rust
 use tokio::task::JoinHandle;
 
-use tentacli::async_broadcast::{broadcast, BroadcastSender, BroadcastReceiver};
+use tentacli::async_broadcast::{BroadcastSender, BroadcastReceiver};
 use tentacli::{Client, RunOptions};
 use tentacli::traits::Feature;
 use tentacli::types::HandlerOutput;
 
 #[tokio::main]
 async fn main() {
-
-    let (query_sender, query_receiver) = broadcast::<HandlerOutput>(100);
-
     pub struct MyFeature {
         _receiver: Option<BroadcastReceiver<HandlerOutput>>,
         _sender: Option<BroadcastSender<HandlerOutput>>,
