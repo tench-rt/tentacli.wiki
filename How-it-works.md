@@ -75,8 +75,8 @@ use tokio::task::JoinHandle;
 
 use tentacli::async_broadcast::{BroadcastSender, BroadcastReceiver};
 use tentacli::{Client, RunOptions};
-use tentacli::traits::Feature;
-use tentacli::types::HandlerOutput;
+use tentacli_traits::Feature;
+use tentacli_traits::types::HandlerOutput;
 
 #[tokio::main]
 async fn main() {
