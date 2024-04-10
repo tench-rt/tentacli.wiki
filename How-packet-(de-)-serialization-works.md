@@ -68,13 +68,10 @@ According to Rust syntax, we can attach each field we need to separate variable 
 **Outcome**
 
 ```
-with_opcode! {
-    @world_opcode(Opcode::CMSG_REALM_SPLIT)
-    #[derive(WorldPacket, Serialize, Deserialize, Debug)]
-    struct Outcome {
-        #[serde(serialize_with = "crate::serializers::array_serializer::serialize_array")]
-        unknown: [u8; 4],
-    }
+#[derive(WorldPacket, Serialize, Deserialize, Debug)]
+struct Outcome {
+    #[serde(serialize_with = "crate::serializers::array_serializer::serialize_array")]
+    unknown: [u8; 4],
 }
 ```
 
@@ -83,7 +80,7 @@ To send outcome packet, it should be serialized first. To do this, you need to c
 ```
 HandlerOutput::Data(Outcome {
 	unknown: [0xFF, 0xFF, 0xFF, 0xFF]
-}.unpack()?)
+}.unpack_with_opcode(Opcode::CMSG_REALM_SPLIT)?)
 ```
 
 ### (De-) Serialization of fixed-length array
