@@ -15,5 +15,5 @@ TentaCLI can be extended by your own features (see `Feature` trait and features 
 
 [Character auto creation](https://github.com/idewave/tentacli/wiki/Character-Auto-Creation)
 
-**[NEW]** [Own opcode handlers](https://github.com/idewave/tentacli/wiki/Own-opcode-handlers)
+[Own opcode handlers](https://github.com/idewave/tentacli/wiki/Own-opcode-handlers)
 
