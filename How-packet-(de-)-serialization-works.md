@@ -1,93 +1,132 @@
-**ATTENTION: The info on this page is outdated ! I will fix this later.**
-
-Since v3.0.0 was changed the way of packet data (de-)serialization. This approach was introduced as "proc macro".
-So, the common way of using this approach is next:
-
-```
-#[derive(WorldPacket, Serialize, Deserialize)]
-#[options(no_opcode)]
-struct Income {
-    skip: u32,
-    message: String,
+To implement serializer, you should apply `LoginPacket` or `WorldPacket` traits to your struct:
+```rust
+#[derive(LoginPacket, Serialize, Debug)]
+pub struct Incoming {
+    unknown: u8,
+    code: u8,
+    #[serde(serialize_with = "crate::primary::serializers::serialize_array")]
+    server_ephemeral: [u8; 32],
+    g_len: u8,
+    #[depends_on(g_len)]
+    g: Vec<u8>,
+    n_len: u8,
+    #[depends_on(n_len)]
+    n: Vec<u8>,
+    #[serde(serialize_with = "crate::primary::serializers::serialize_array")]
+    salt: [u8; 32],
+    version_challenge: [u8; 16],
+    unknown2: u8,
 }
 ```
 
-Usually each packet structure is used in separate **handler**.
-We attach `WorldPacket` trait to the struct which represents current packet. The struct should contain all fields the specific packet has.
-Also we need to attach `Serialize, Deserialize` traits (which are the part of `serde` crate), the traits are closely associated with `WorldPacket` trait. Optionally you can attach #[options()] attribute, which can contain next options: `no_opcode` and `compressed`.
+The example above describes fields of the incoming data for `LoginChallenge` response from server.
+You can apply `#[depends_on(prev_field_names)]` attribute, if current field is dynamic and depends on data from previos fields (above current).
 
-### Packet options
-`no_opcode` is usually used when parsing income packet and opcode is not required to be known since we already know it from parent `Processor` that determine **handlers** list for specific opcode. Also we use this option when we have predefined packet body and opcode will be determined later (dynamically).
-`compressed` is used when income packet need to be decompressed (zlib).
+Also you can use custom serializer `#[serde(serialize_with = "crate::primary::serializers::serialize_array")]` to change the format of byte-array output (AA BB FF 01 etc)
 
-### Packet traits
-For now there 2 packet traits available: `LoginPacket` and `WorldPacket`. Accordingly, `LoginPacket` is for using with LoginServer, `WorldPacket` - for WorldServer. Difference between packet types is in header structure.
+### Conditional fields
+There some fields, which can be read or not. For those fields you should use `#[conditional]` attrubute and next you should implement method with same name as field name:
+```rust
+// example from features/wotlk_realm/object/update_object.rs
+#[derive(WorldPacket, Serialize, Debug)]
+pub struct Incoming {
+    pub blocks_amount: u32,
+    #[depends_on(blocks_amount)]
+    pub blocks: Vec<Block>,
+}
 
-### Opcode
-Although for income packet we usually do not need to set the opcode, we still need to set it for outcome packet (otherwise server cannot determine which packet it has been received). For this purpose `with_opcode!` macro can be used. The basic syntax is next:
+fn is_zero(&x: &u32) -> bool {
+    x == 0
+}
 
-```
-with_opcode! {
-    @world_opcode(Opcode::CMSG_NAME_QUERY)
-    #[derive(WorldPacket, Serialize, Deserialize, Debug)]
-    pub struct NameQueryOutcome {
-        pub guid: u64,
+#[derive(Serialize, Segment, Debug, Clone, Default)]
+pub struct Block {
+    pub block_type: BlockType,
+    #[conditional]
+    #[serde(skip_serializing_if = "PackedGuid::is_default")]
+    pub guid: PackedGuid,
+    #[conditional]
+    #[serde(skip_serializing_if = "ObjectTypeID::is_none")]
+    pub object_type_id: ObjectTypeID,
+    #[conditional]
+    #[serde(skip_serializing_if = "Movement::is_default")]
+    pub movement: Movement,
+    #[conditional]
+    #[serde(skip_serializing_if = "UpdateData::is_default")]
+    pub update_data: UpdateData,
+    #[conditional]
+    #[serde(skip_serializing_if = "is_zero")]
+    pub guid_count: u32,
+    #[depends_on(guid_count)]
+    #[conditional]
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub guids: Vec<PackedGuid>
+}
+
+impl Block {
+    fn guid(instance: &mut Self) -> bool {
+        matches!(
+            instance.block_type.0,
+            BlockType::VALUES |
+            BlockType::MOVEMENT |
+            BlockType::CREATE_OBJECT |
+            BlockType::CREATE_OBJECT2
+        )
+    }
+
+    fn object_type_id(instance: &mut Self) -> bool {
+        matches!(
+            instance.block_type.0,
+            BlockType::CREATE_OBJECT |
+            BlockType::CREATE_OBJECT2
+        )
+    }
+
+    fn movement(instance: &mut Self) -> bool {
+        matches!(
+            instance.block_type.0,
+            BlockType::MOVEMENT |
+            BlockType::CREATE_OBJECT |
+            BlockType::CREATE_OBJECT2
+        )
+    }
+
+    fn update_data(instance: &mut Self) -> bool {
+        matches!(
+            instance.block_type.0,
+            BlockType::VALUES |
+            BlockType::CREATE_OBJECT |
+            BlockType::CREATE_OBJECT2
+        )
+    }
+
+    fn guid_count(instance: &mut Self) -> bool {
+        matches!(
+            instance.block_type.0,
+            BlockType::NEAR_OBJECTS |
+            BlockType::OUT_OF_RANGE_OBJECTS
+        )
+    }
+
+    fn guids(instance: &mut Self) -> bool {
+        matches!(
+            instance.block_type.0,
+            BlockType::NEAR_OBJECTS |
+            BlockType::OUT_OF_RANGE_OBJECTS
+        )
     }
 }
 ```
 
-In the example above we wrap the packet struct into `with_opcode!` macro and then we attached `@world_opcode()` attribute with needed value as param. However, this way is not fit if we need to calculate opcode dynamically. In this case we can use `unpack_with_opcode` method:
+In the code above each field which marked as `conditional` should be paired with method which returns bool to mark if field should be parsed or not. If not, default value will be set for this field and no data will be consumed from buffer.
 
-```
-Outcome {
-	guid: PackedGuid(guid),
-	unknown: 0
-}.unpack_with_opcode(opcode)
-```
-
-This method can be called from struct instance.
-
-### Examples
-
-**Income**
-
-```
-#[derive(WorldPacket, Serialize, Deserialize, Debug)]
-#[options(no_opcode)]
-struct Income {
-    skip: u16,
-    opcode: u16,
-    target_guid: PackedGuid,
-}
-
-let (Income { opcode, target_guid, .. }, _) = Income::from_binary(
-    input.data.as_ref().unwrap()
-)?;
-```
-
-According to Rust syntax, we can attach each field we need to separate variable (in the example above we created `opcode` and `target_guid` variables). `Income::from_binary` is deserialization method, on input it expects raw packet data.
-
-**Outcome**
-
-```
-#[derive(WorldPacket, Serialize, Deserialize, Debug)]
-struct Outcome {
-    #[serde(serialize_with = "crate::serializers::array_serializer::serialize_array")]
-    unknown: [u8; 4],
+### Segment
+In the code above you probably noticed a new proc-macro `Segment`:
+```rust
+#[derive(Serialize, Segment, Debug, Clone, Default)]
+pub struct Block {
+    // ...
 }
 ```
 
-To send outcome packet, it should be serialized first. To do this, you need to call `.unpack()` method from packet instance:
-
-```
-HandlerOutput::Data(Outcome {
-	unknown: [0xFF, 0xFF, 0xFF, 0xFF]
-}.unpack_with_opcode(Opcode::CMSG_REALM_SPLIT)?)
-```
-
-### (De-) Serialization of fixed-length array
-
-To do this action, you should apply next attribute to each field with fixed-length array:
-```
-#[serde(serialize_with = "crate::serializers::array_serializer::serialize_array")]
-```
+This macro is useful when you want to move some fields set into separate field; or if you need serializer for some fields to turn them into byte-array but do not need to build the whole packet for it; or if you have fields set which is common for multiple packets (so you can just import).
