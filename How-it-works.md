@@ -48,20 +48,20 @@ You can configure to handle this automatically or manually. In case you want it 
 connection_data:
   127.0.0.1:
     account_name:
-        password: "safe_password"
+        password: "account_password"
         autoselect:
             realm_name: ".*STRING OR REGEX PATTERN TO FIND REALM NAME.*"
             character_name: ".*STRING OR REGEX PATTERN TO FIND CHARACTER NAME.*"
 
     another_account_name:
-        password: "safe_password"
+        password: "account_password"
         autoselect:
             realm_name: ".*STRING OR REGEX PATTERN TO FIND REALM NAME.*"
             character_name: ".*STRING OR REGEX PATTERN TO FIND CHARACTER NAME.*"
 
   another.server.com:
     account_name:
-        password: "safe_password"
+        password: "account_password"
         autoselect:
             realm_name: ""
             character_name: ""
