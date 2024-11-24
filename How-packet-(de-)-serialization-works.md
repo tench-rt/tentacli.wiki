@@ -1,3 +1,5 @@
+**ATTENTION: The info on this page is outdated ! I will fix this later.**
+
 Since v3.0.0 was changed the way of packet data (de-)serialization. This approach was introduced as "proc macro".
 So, the common way of using this approach is next:
 
