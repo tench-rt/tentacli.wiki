@@ -33,8 +33,6 @@ pub trait Feature: Send {
 The approach is the same as in Tentacli (just look at how processors and handlers are implemented).
 
 ### Explanation of the methods
-Usually, you just need to use get_tasks to return the list of tasks for processing. 
-
 If you need to provide some custom opcode handlers (or add additional handlers to the existing ones), you should group your handlers into processors (as it is done in tentacli) and then use the `get_login_processors` or `get_realm_processors` methods to return those processors:
 
 ```rust
