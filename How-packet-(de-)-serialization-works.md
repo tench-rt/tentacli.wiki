@@ -130,3 +130,5 @@ pub struct Block {
 ```
 
 This macro is useful when you want to move some fields set into separate field; or if you need serializer for some fields to turn them into byte-array but do not need to build the whole packet for it; or if you have fields set which is common for multiple packets (so you can just import).
+
+So, the segmented struct can be used as field-type for serializer.
