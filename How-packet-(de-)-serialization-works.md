@@ -133,4 +133,4 @@ This macro is useful when you want to move some fields set into separate field; 
 
 So, the segmented struct can be used as field-type for serializer.
 
-In other words, if you want to define the field such as in example above: `blocks: Vec<Block>`, you can either define new type with `BinaryConverter` trait (when there no conditional fields) or define `segmented` struct. The new type is better when it will be used more than once, otherwise `Segment` is better.
+In other words, if you want to define the field such as in example above: `blocks: Vec<Block>`, you can either define new type with `BinaryConverter` trait (when there no conditional fields) or define `segmented` struct. The new type is better when it will be used more than once, otherwise `Segment` is preferable.
