@@ -20,6 +20,7 @@ pub struct Incoming {
 ```
 
 The example above describes fields of the incoming data for `LoginChallenge` response from server.
+
 You can apply `#[depends_on(prev_field_names)]` attribute, if current field is dynamic and depends on data from previous fields (any field which is above the current field).
 
 Also you can use custom serializer `#[serde(serialize_with = "crate::primary::serializers::serialize_array")]` to change the format of byte-array output (AA BB FF 01 etc)
