@@ -41,10 +41,7 @@ async fn main() -> AnyResult<()> {
     for i in 0..200 {
         let task = tokio::spawn(async move {
             Client::new(CreateOptions { data_storage: Arc::clone(data_storage) }).run(RunOptions {
-                external_features: vec![],
-                account: &format!("bbot{}", i),
-                config_path: "Config.yml",
-                dotenv_path: ".env"
+                // ... options
             }).await?;
         });
         
@@ -57,3 +54,5 @@ async fn main() -> AnyResult<()> {
 }
 
 ```
+
+You can use this for stress-testing your server, or you can share some specific logic depends on your needs.
