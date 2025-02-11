@@ -17,4 +17,4 @@ TentaCLI can be extended by your own features (see `Feature` trait and features 
 
 [Own opcode handlers](https://github.com/idewave/tentacli/wiki/Own-opcode-handlers)
 
-[Running multiple instances](https://github.com/idewave/tentacli/wiki/Running-multiple-instances)
+[Running multiple instances (stress-testing etc)](https://github.com/idewave/tentacli/wiki/Running-multiple-instances-(stress%E2%80%90testing-etc))
