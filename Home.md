@@ -5,8 +5,6 @@ TentaCLI can be extended by your own features (see `Feature` trait and features 
 
 [How it works](https://github.com/idewave/tentacli/wiki/How-it-works)
 
-[Useful links](https://github.com/idewave/tentacli/wiki/Useful-links)
-
 [Navigation in UI](https://github.com/idewave/tentacli/wiki/Navigation-in-UI)
 
 [How packet (de-) serialization works](https://github.com/idewave/tentacli/wiki/How-packet-(de-)-serialization-works)
